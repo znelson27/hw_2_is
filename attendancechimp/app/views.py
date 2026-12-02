@@ -145,8 +145,11 @@ def createLecture(request):
       qrdata = request.POST.get('qrdata')
       if not qrdata: # if it doesnt exist than generate one    
          qrdata = ''.join(random.choices(string.ascii_letters + string.digits, k=16))
-      
+     
+      lect_id = ''.join(random.choices(string.ascii_uppercase + string.digits, k=4))
+ 
       Lecture.objects.create(
+         lecture_id = lect_id,
          course=course,
          date=date.today(),
          qr_code=qrdata,
