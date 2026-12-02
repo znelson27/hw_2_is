@@ -19,7 +19,7 @@ import random, string
 from django.utils import timezone
 
 from .models import (InstructorProfile, StudentProfile, Course, Lecture, QRCodeUpload,
-                    is_instructor, is_student, getUploadsForCourse)
+                    is_instructor, is_student, getUploadsForCourse, decodeQR)
 
 CDT = zoneinfo.ZoneInfo("America/Chicago")
 
@@ -142,7 +142,7 @@ def createLecture(request):
       except Course.DoesNotExist:
          return HttpResponseBadRequest("No such course") # must be linked to a course
 
-      qrdata = request.POST.get('qrdata'))
+      qrdata = request.POST.get('qrdata')
       if not qrdata: # if it doesnt exist than generate one    
          qrdata = ''.join(random.choices(string.ascii_letters + string.digits, k=16))
       
