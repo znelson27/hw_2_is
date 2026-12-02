@@ -142,12 +142,14 @@ def createLecture(request):
       except Course.DoesNotExist:
          return HttpResponseBadRequest("No such course") # must be linked to a course
 
-      lect_id = ''.join(random.choices(string.ascii_uppercase + string.digits, k=4))
+      qrdata = request.POST.get('qrdata'))
+      if not qrdata: # if it doesnt exist than generate one    
+         qrdata = ''.join(random.choices(string.ascii_letters + string.digits, k=16))
+      
       Lecture.objects.create(
-         lecture_id=lect_id,
          course=course,
          date=date.today(),
-         qr_code=''.join(random.choices(string.ascii_uppercase + string.digits, k=10)), #random
+         qr_code=qrdata,
       )
       return HttpResponse("Lecture created!", status=200)
    else:
@@ -164,12 +166,24 @@ def createQRCodeUpload(request):
       if imageUpload is None:
          return HttpResponseBadRequest("No file uploaded") # account for possible errors
 
-      QRCodeUpload.objects.create(
+      text = decodeQR(imageUpload) # function from models.py
+      imageUpload.seek(0) # point to beginning of file
+
+      lecture = None # by default
+      if text is not None:
+         lecture = Lecture.objects.filter(qr_code=text).first() # search for lecture's qr identifier
+
+      QRCodeUpload.objects.create(   # stores either way
          student=request.user.studentprofile,
          image=imageUpload,
+         lecture=lecture,
       )
-      return HttpResponse("QR Code Uploaded!", status=200)
-   else:
+
+      if lecture is None: # after querying
+         return JsonResponse({"error": "Invalid QR code"}, status=400)
+      return JsonResponse({"status": "ok"}, status=200) # if lecture's qr id is found
+
+   else: # if not student
       return HttpResponse("Only students can upload a QR code.", status=401)
 
 

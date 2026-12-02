@@ -131,7 +131,7 @@ def getUploadsForCourse(course):
 
    course_name=Course.objects.filter(name=course).first()
    if course_name is None:
-      course_name = Course.objects.filter(course_id=course).first() # try both
+      course_name = Course.objects.filter(course_id=course).first() # try both name and course_id
    if course_name is None:
       return []  # course does not exist
    
@@ -146,3 +146,23 @@ def getUploadsForCourse(course):
              course_name.start_time <= upload_time.time() <= course_name.end_time):
                valid_codes.append(upload)
    return valid_codes
+
+
+from PIL import Image
+from pyzbar.pyzbar import decode
+
+def decodeQR(image):
+   """
+   Takes image as input, produces encoded text as string/None. 
+   """
+
+   img = Image.open(image)
+   try:
+      codes = decode(img)
+   except Exception:
+      return None
+
+   if not codes:
+      return None
+
+   return codes[0].data.decode("utf-8")
